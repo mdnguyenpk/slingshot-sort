@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slingshot Lineup — preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root{--cabinet-950:#0e0f1a;--cabinet-900:#15172a;--cabinet-800:#1e2138;--cabinet-700:#2a2e4c;--chrome-200:#e7e9f2;--chrome-400:#b7bccf;--chrome-600:#7d81a0;--amber:#f2a93b;--amber-dim:#a9752a;--red:#e4483c;--red-dim:#7a2c26;--teal:#35b7a7;--teal-dim:#256e65;--blue:#5b9cf6;--blue-dim:#2d508a;--font-display:"Teko","Arial Narrow",sans-serif;--font-body:"Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",monospace;}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--cabinet-950);color:var(--chrome-200);font-family:var(--font-body)}
+.page{max-width:1180px;margin:0 auto;padding:2rem 1.5rem 3rem}
+.marquee{position:relative;border-radius:14px;background:linear-gradient(180deg,var(--cabinet-800),var(--cabinet-900));border:1px solid var(--cabinet-700);padding:1.6rem 1.8rem;margin-bottom:1.75rem;overflow:hidden}
+.marquee__glow{position:absolute;inset:-40% -10% auto -10%;height:140px;background:radial-gradient(ellipse at center,rgba(242,169,59,.35),transparent 70%);pointer-events:none}
+.marquee__row{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.marquee__eyebrow{margin:0 0 .15rem;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chrome-600)}
+.marquee__title{margin:0;font-family:var(--font-display);font-weight:600;font-size:3.1rem;line-height:1;letter-spacing:.01em;color:var(--amber);text-shadow:0 0 22px rgba(242,169,59,.45)}
+.marquee__subtitle{margin:.4rem 0 0;color:var(--chrome-400);font-size:.92rem}
+.marquee__actions{display:flex;gap:.5rem;align-items:center;flex-shrink:0}
+.marquee__reset,.marquee__clear{background:transparent;border:1px solid var(--cabinet-700);font-family:var(--font-body);font-weight:500;font-size:.85rem;padding:.6rem 1.1rem;border-radius:8px;cursor:pointer;transition:border-color .15s,color .15s}
+.marquee__reset{color:var(--chrome-200)}
+.marquee__reset:hover{border-color:var(--amber-dim);color:var(--amber)}
+.marquee__clear{color:var(--chrome-600)}
+.marquee__clear:hover{border-color:var(--red-dim);color:var(--red)}
+.board{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:1.1rem;align-items:start}
+@media (max-width:1300px){.board{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:860px){.board{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.board{grid-template-columns:1fr}}
+.board--loading,.board--error{display:flex;align-items:center;justify-content:center;min-height:12rem}
+.board__status{color:var(--chrome-600);font-size:.95rem}
+.column{background:var(--cabinet-900);border:1px solid var(--cabinet-700);border-radius:12px;padding:.9rem;min-height:200px;transition:border-color .15s,box-shadow .15s}
+.column--amber{border-top:3px solid var(--amber-dim)}
+.column--blue{border-top:3px solid var(--blue-dim)}
+.column--chrome{border-top:3px solid var(--chrome-600)}
+.column--red{border-top:3px solid var(--red-dim)}
+.column--gray{border-top:3px solid var(--chrome-600)}
+.column--drag-over.column--amber{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),inset 0 0 24px rgba(242,169,59,.12)}
+.column--drag-over.column--blue{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),inset 0 0 24px rgba(91,156,246,.12)}
+.column--drag-over.column--chrome{border-color:var(--chrome-400);box-shadow:0 0 0 1px var(--chrome-400),inset 0 0 24px rgba(231,233,242,.08)}
+.column--drag-over.column--red{border-color:var(--red);box-shadow:0 0 0 1px var(--red),inset 0 0 24px rgba(228,72,60,.12)}
+.column--drag-over.column--gray{border-color:var(--chrome-400);box-shadow:0 0 0 1px var(--chrome-400),inset 0 0 24px rgba(183,188,207,.08)}
+.column__header{display:flex;align-items:baseline;justify-content:space-between;padding:.2rem .4rem .7rem;border-bottom:1px solid var(--cabinet-700);margin-bottom:.6rem}
+.column__title{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.55rem;letter-spacing:.02em;color:var(--chrome-200);display:flex;align-items:baseline;gap:.4rem}
+.column--amber .column__title{color:var(--amber)}
+.column--blue .column__title{color:var(--blue)}
+.column--red .column__title{color:var(--red)}
+.column--gray .column__title{color:var(--chrome-600)}
+.column--gray .card{opacity:.55}
+.column--gray .card:hover{opacity:.8;border-color:var(--chrome-600)}
+.column__tag{font-family:var(--font-mono);font-size:.85rem;color:var(--chrome-600)}
+.column__count{font-family:var(--font-mono);font-size:.8rem;color:var(--chrome-600)}
+.column__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;min-height:60px}
+.column__empty{border:1px dashed var(--cabinet-700);border-radius:8px;padding:1.1rem;text-align:center;color:var(--chrome-600);font-size:.82rem}
+.card{position:relative;display:flex;align-items:flex-start;gap:.55rem;background:var(--cabinet-800);border:1px solid var(--cabinet-700);border-radius:8px;padding:.55rem 1.6rem .55rem .65rem;cursor:grab;transition:transform .12s,border-color .12s}
+.card:active{cursor:grabbing}
+.card:hover{border-color:var(--chrome-600)}
+.card--dragging{opacity:.4;transform:scale(.98)}
+.card--selected{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 10px rgba(242,169,59,.25)}
+.card__remove{position:absolute;top:5px;right:5px;width:18px;height:18px;padding:0;border:none;background:none;cursor:pointer;color:var(--chrome-600);font-size:.65rem;line-height:1;border-radius:3px;display:flex;align-items:center;justify-content:center;opacity:.35;transition:opacity .12s,color .12s,background-color .12s}
+.card:hover .card__remove,.card--selected .card__remove{opacity:1}
+.card__remove:hover{color:var(--chrome-200);background-color:var(--cabinet-700)}
+.column--receiver{border-color:var(--chrome-600);box-shadow:0 0 0 1px var(--chrome-600);cursor:pointer}
+.column__empty--receiver{border-color:var(--chrome-600);color:var(--chrome-400)}
+.column--red .card{background:rgba(228,72,60,.06);border-color:var(--red-dim)}
+.column--red .card:hover{border-color:var(--red)}
+.column--red .card__handle span{background:var(--red-dim)}
+@media(max-width:600px){.card{padding:.75rem .8rem;gap:.7rem}.card__name{font-size:1rem}.column{min-height:80px}}
+.card__handle{display:flex;flex-direction:column;gap:3px;padding-top:.35rem;flex-shrink:0}
+.card__handle span{width:4px;height:4px;border-radius:50%;background:var(--chrome-600)}
+.card__body{min-width:0}
+.card__name{margin:0;font-size:.9rem;font-weight:500;color:var(--chrome-200);line-height:1.3}
+.card__edition{color:var(--chrome-600);font-weight:400}
+.card__meta{margin:.15rem 0 0;font-family:var(--font-mono);font-size:.72rem;color:var(--chrome-600)}
+.footer{margin-top:1.75rem;font-size:.8rem;color:var(--chrome-600);text-align:center}
+.footer a{color:var(--amber);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useCallback, useEffect, useMemo, useRef } = React;
+
+const LOCATION = {
+  name: "Slingshot Pinball",
+  address: "460 Lincoln Ave #70, San Jose, CA 95126",
+  pinballMapUrl: "https://pinballmap.com/map/?by_location_id=25732",
+  pinballMapLocationId: 25732,
+};
+
+const COLUMNS = {
+  fast:     { id: "fast",     label: "Fast",         tag: "A",  accent: "amber"  },
+  slow:     { id: "slow",     label: "Slow",         tag: "B",  accent: "blue"   },
+  pool:     { id: "pool",     label: "All machines", tag: null, accent: "chrome" },
+  disabled: { id: "disabled", label: "Disabled",     tag: null, accent: "red"    },
+  removed:  { id: "removed",  label: "Removed",      tag: null, accent: "gray"   },
+};
+const COLUMN_ORDER = ["fast", "slow", "pool", "disabled", "removed"];
+
+function parseName(fullName) {
+  const match = fullName.match(/^(.+?)\s+\(([^)]+)\)$/);
+  if (match) return { name: match[1].trim(), edition: match[2].trim() };
+  return { name: fullName, edition: "" };
+}
+
+async function fetchLocationMachines(locationId) {
+  const res = await fetch(`https://pinballmap.com/api/v1/locations/${locationId}/machine_details.json`);
+  if (!res.ok) throw new Error(`Pinball Map API error: ${res.status}`);
+  const { machines } = await res.json();
+  return machines.map(({ id, name, year, manufacturer, opdb_id, ipdb_id }) => {
+    const { name: machineName, edition } = parseName(name);
+    return { id: String(id), name: machineName, edition, manufacturer, year, opdbId: opdb_id, ipdbId: ipdb_id };
+  });
+}
+
+const MACHINES_CACHE_KEY = "slingshot-machines-cache-v1";
+function loadCachedMachines() {
+  try { return JSON.parse(localStorage.getItem(MACHINES_CACHE_KEY)) ?? []; }
+  catch { return []; }
+}
+
+function useMachines() {
+  const [machines, setMachines] = useState([]);
+  const [allMachines, setAllMachines] = useState(loadCachedMachines);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchLocationMachines(LOCATION.pinballMapLocationId)
+      .then((fetched) => {
+        setMachines(fetched);
+        const cached = loadCachedMachines();
+        const mergedMap = new Map(cached.map((m) => [m.id, m]));
+        fetched.forEach((m) => mergedMap.set(m.id, m));
+        const merged = [...mergedMap.values()];
+        setAllMachines(merged);
+        localStorage.setItem(MACHINES_CACHE_KEY, JSON.stringify(merged));
+      })
+      .catch(setError)
+      .finally(() => setLoading(false));
+  }, []);
+
+  return { machines, allMachines, loading, error };
+}
+
+function buildInitialState(machines) {
+  return { fast: [], slow: [], pool: machines.map((m) => m.id), disabled: [], removed: [] };
+}
+
+const SORTED_COLUMNS = new Set(["fast", "slow", "pool", "disabled", "removed"]);
+const STORAGE_KEY = "slingshot-sort-v1";
+
+function loadSavedState(liveMachines) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return buildInitialState(liveMachines);
+    const liveIds = new Set(liveMachines.map((m) => m.id));
+    const keep = (ids) => (ids ?? []).filter((id) => liveIds.has(id));
+    const gone = (ids) => (ids ?? []).filter((id) => !liveIds.has(id));
+    const fast = keep(saved.fast), slow = keep(saved.slow), disabled = keep(saved.disabled), savedPool = keep(saved.pool);
+    const newlyRemoved = [...gone(saved.fast), ...gone(saved.slow), ...gone(saved.disabled), ...gone(saved.pool)];
+    const removed = [...new Set([...(saved.removed ?? []), ...newlyRemoved])];
+    const everSeen = new Set([...(saved.fast??[]), ...(saved.slow??[]), ...(saved.disabled??[]), ...(saved.pool??[]), ...(saved.removed??[])]);
+    const newMachines = liveMachines.map((m) => m.id).filter((id) => !everSeen.has(id));
+    return { fast, slow, disabled, pool: [...savedPool, ...newMachines], removed };
+  } catch {
+    return buildInitialState(liveMachines);
+  }
+}
+
+function useBoard(machines, allMachines) {
+  const [columns, setColumns] = useState(() => buildInitialState([]));
+  const [draggingId, setDraggingId] = useState(null);
+  const [dragOverColumn, setDragOverColumn] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const machinesLoaded = useRef(false);
+
+  useEffect(() => {
+    if (machines.length > 0) {
+      machinesLoaded.current = true;
+      setColumns(loadSavedState(machines));
+      setSelectedId(null);
+    }
+  }, [machines]);
+
+  useEffect(() => {
+    if (machinesLoaded.current) localStorage.setItem(STORAGE_KEY, JSON.stringify(columns));
+  }, [columns]);
+
+  const machinesById = useMemo(() => {
+    const map = new Map();
+    allMachines.forEach((m) => map.set(m.id, m));
+    return map;
+  }, [allMachines]);
+
+  const moveMachine = useCallback((machineId, targetColumnId) => {
+    setColumns((prev) => {
+      const sourceColumnId = Object.keys(prev).find((k) => prev[k].includes(machineId));
+      if (!sourceColumnId || sourceColumnId === targetColumnId) return prev;
+      let newTargetList = [...prev[targetColumnId], machineId];
+      if (SORTED_COLUMNS.has(targetColumnId)) {
+        newTargetList.sort((a, b) => (machinesById.get(a)?.name ?? "").localeCompare(machinesById.get(b)?.name ?? ""));
+      }
+      return {
+        ...prev,
+        [sourceColumnId]: prev[sourceColumnId].filter((id) => id !== machineId),
+        [targetColumnId]: newTargetList,
+      };
+    });
+    setSelectedId(null);
+  }, [machinesById]);
+
+  const selectMachine = useCallback((id) => setSelectedId((prev) => prev === id ? null : id), []);
+  const clearSelection = useCallback(() => setSelectedId(null), []);
+  const resetBoard = useCallback(() => { setColumns(loadSavedState(machines)); setSelectedId(null); }, [machines]);
+  const clearBoard = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(MACHINES_CACHE_KEY);
+    window.location.reload();
+  }, []);
+
+  return { columns, machinesById, moveMachine, resetBoard, clearBoard, draggingId, setDraggingId, dragOverColumn, setDragOverColumn, selectedId, selectMachine, clearSelection };
+}
+
+function Header({ onReset, onClear, machineCount }) {
+  return (
+    <header className="marquee">
+      <div className="marquee__glow" aria-hidden="true" />
+      <div className="marquee__row">
+        <div>
+          <p className="marquee__eyebrow">{LOCATION.address}</p>
+          <h1 className="marquee__title">Slingshot {new Date().toLocaleString("en-US", { month: "long" })} Lineup</h1>
+          <p className="marquee__subtitle">
+            Drag every machine into Fast (A) or Slow (B).
+            {machineCount != null && ` ${machineCount} machines on the board.`}
+          </p>
+        </div>
+        <div className="marquee__actions">
+          <button className="marquee__reset" onClick={onReset} type="button">Refresh</button>
+          <button className="marquee__clear" onClick={onClear} type="button">Clear data</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function MachineCard({ machine, isDragging, isSelected, onDragStart, onDragEnd, onSelect, onRemove }) {
+  const meta = [machine.manufacturer, machine.year].filter(Boolean).join(" · ");
+  return (
+    <li
+      className={"card" + (isDragging ? " card--dragging" : "") + (isSelected ? " card--selected" : "")}
+      draggable
+      onClick={(e) => { e.stopPropagation(); onSelect(machine.id); }}
+      onDragStart={(e) => { e.dataTransfer.setData("text/plain", machine.id); e.dataTransfer.effectAllowed = "move"; onDragStart(machine.id); }}
+      onDragEnd={onDragEnd}
+    >
+      <span className="card__handle" aria-hidden="true"><span /><span /><span /></span>
+      <div className="card__body">
+        <p className="card__name">{machine.name}{machine.edition && <span className="card__edition"> — {machine.edition}</span>}</p>
+        {meta && <p className="card__meta">{meta}</p>}
+      </div>
+      {onRemove && (
+        <button className="card__remove" onClick={(e) => { e.stopPropagation(); onRemove(machine.id); }} aria-label="Move to Removed" title="Move to Removed" type="button">✕</button>
+      )}
+    </li>
+  );
+}
+
+function Column({ config, machineIds, machinesById, isDragOver, draggingId, selectedId, onDragStartCard, onDragEndCard, onDragOverColumn, onDragLeaveColumn, onDropColumn, onSelect, onRemove }) {
+  const isReceiver = !!selectedId && !machineIds.includes(selectedId);
+  return (
+    <section
+      className={"column column--" + config.accent + (isDragOver ? " column--drag-over" : "") + (isReceiver ? " column--receiver" : "")}
+      onClick={() => { if (isReceiver) onDropColumn(selectedId, config.id); }}
+      onDragOver={(e) => { e.preventDefault(); onDragOverColumn(config.id); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) onDragLeaveColumn(config.id); }}
+      onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); onDropColumn(id, config.id); }}
+    >
+      <div className="column__header">
+        <h2 className="column__title">{config.label}{config.tag && <span className="column__tag">{config.tag}</span>}</h2>
+        <span className="column__count">{machineIds.length}</span>
+      </div>
+      <ul className="column__list">
+        {machineIds.map((id) => (
+          <MachineCard key={id} machine={machinesById.get(id)} isDragging={draggingId === id} isSelected={selectedId === id} onDragStart={onDragStartCard} onDragEnd={onDragEndCard} onSelect={onSelect} onRemove={config.id !== "removed" ? onRemove : null} />
+        ))}
+        {machineIds.length === 0 && <li className={"column__empty" + (isReceiver ? " column__empty--receiver" : "")}>{isReceiver ? "Tap to place here" : "Drop a machine here"}</li>}
+      </ul>
+    </section>
+  );
+}
+
+function App() {
+  const { machines, allMachines, loading, error } = useMachines();
+  const { columns, machinesById, moveMachine, resetBoard, clearBoard, draggingId, setDraggingId, dragOverColumn, setDragOverColumn, selectedId, selectMachine, clearSelection } = useBoard(machines, allMachines);
+
+  if (loading) {
+    return (
+      <div className="page">
+        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} />
+        <main className="board board--loading">
+          <p className="board__status">Loading machines from Pinball Map…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page">
+        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} />
+        <main className="board board--error">
+          <p className="board__status">Could not load machines: {error.message}</p>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <Header onReset={resetBoard} onClear={clearBoard} machineCount={machines.length} />
+      <main className="board">
+        {COLUMN_ORDER.map((columnId) => (
+          <Column
+            key={columnId}
+            config={COLUMNS[columnId]}
+            machineIds={columns[columnId]}
+            machinesById={machinesById}
+            isDragOver={dragOverColumn === columnId}
+            draggingId={draggingId}
+            selectedId={selectedId}
+            onDragStartCard={(id) => { clearSelection(); setDraggingId(id); }}
+            onDragEndCard={() => { setDraggingId(null); setDragOverColumn(null); }}
+            onDragOverColumn={setDragOverColumn}
+            onDragLeaveColumn={(id) => setDragOverColumn((c) => (c === id ? null : c))}
+            onDropColumn={(machineId, targetId) => { if (machineId) moveMachine(machineId, targetId); setDraggingId(null); setDragOverColumn(null); }}
+            onSelect={selectMachine}
+            onRemove={(id) => moveMachine(id, "removed")}
+          />
+        ))}
+      </main>
+      <footer className="footer">
+        Machine list compiled from <a href={LOCATION.pinballMapUrl} target="_blank" rel="noreferrer">Pinball Map</a> for {LOCATION.name}. Verify against the live map before it drives anything important.
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
