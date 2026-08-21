@@ -27,6 +27,33 @@ html,body{margin:0;min-height:100%;background:var(--cabinet-950);color:var(--chr
 .marquee__reset:hover{border-color:var(--amber-dim);color:var(--amber)}
 .marquee__clear{color:var(--chrome-600)}
 .marquee__clear:hover{border-color:var(--red-dim);color:var(--red)}
+.marquee__tabs{display:flex;gap:.2rem;padding:.2rem;background:var(--cabinet-950);border:1px solid var(--cabinet-700);border-radius:9px;margin-right:.4rem}
+.marquee__tab{background:transparent;border:none;font-family:var(--font-body);font-weight:500;font-size:.85rem;color:var(--chrome-600);padding:.5rem 1rem;border-radius:6px;cursor:pointer;transition:background-color .15s,color .15s}
+.marquee__tab:hover{color:var(--chrome-200)}
+.marquee__tab--active{background:var(--cabinet-700);color:var(--amber)}
+.marquee--tv{margin-bottom:1rem;padding:1rem 1.5rem;flex-shrink:0}
+.marquee--tv .marquee__title{font-size:2.1rem}
+.page--tv{max-width:100%;height:100vh;display:flex;flex-direction:column;padding:1.25rem 1.75rem;overflow:hidden}
+.tv{flex:1;min-height:0;display:flex;flex-direction:column;gap:1rem}
+.tv-disabled{flex-shrink:0;display:flex;align-items:center;gap:.8rem;background:var(--cabinet-900);border:1px solid var(--red-dim);border-radius:10px;padding:.5rem 1rem;max-height:4.5rem;overflow:hidden}
+.tv-disabled__label{flex-shrink:0;font-family:var(--font-display);font-weight:600;font-size:1.1rem;letter-spacing:.02em;color:var(--red)}
+.tv-disabled__list{display:flex;flex-wrap:wrap;gap:.4rem;overflow:hidden}
+.tv-disabled__chip{font-size:.85rem;color:var(--chrome-400);background:rgba(228,72,60,.08);border:1px solid var(--red-dim);border-radius:999px;padding:.2rem .7rem;white-space:nowrap}
+.tv-lanes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.tv-lane{min-height:0;display:flex;flex-direction:column;background:var(--cabinet-900);border:1px solid var(--cabinet-700);border-radius:14px;padding:1rem 1.25rem}
+.tv-lane--amber{border-top:4px solid var(--amber-dim)}
+.tv-lane--blue{border-top:4px solid var(--blue-dim)}
+.tv-lane__header{flex-shrink:0;display:flex;align-items:baseline;justify-content:space-between;padding-bottom:.6rem;margin-bottom:.6rem;border-bottom:1px solid var(--cabinet-700)}
+.tv-lane__title{margin:0;font-family:var(--font-display);font-weight:600;font-size:2.4rem;letter-spacing:.02em;display:flex;align-items:baseline;gap:.5rem}
+.tv-lane--amber .tv-lane__title{color:var(--amber)}
+.tv-lane--blue .tv-lane__title{color:var(--blue)}
+.tv-lane__tag{font-family:var(--font-mono);font-size:1.2rem;color:var(--chrome-600)}
+.tv-lane__count{font-family:var(--font-mono);font-size:1rem;color:var(--chrome-600)}
+.tv-lane__grid{flex:1;min-height:0;columns:15rem;column-gap:1.25rem;overflow:auto}
+.tv-lane__item{break-inside:avoid;font-size:1.15rem;font-weight:500;line-height:1.35;padding:.35rem 0;border-bottom:1px solid var(--cabinet-700)}
+.tv-lane__edition{color:var(--chrome-600);font-weight:400}
+.tv-lane__empty{color:var(--chrome-600);font-size:1rem}
+@media (max-width:900px){.tv-lanes{grid-template-columns:1fr}}
 .board{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:1.1rem;align-items:start}
 @media (max-width:1300px){.board{grid-template-columns:1fr 1fr 1fr}}
 @media (max-width:860px){.board{grid-template-columns:1fr 1fr}}
@@ -227,25 +254,77 @@ function useBoard(machines, allMachines) {
   return { columns, machinesById, moveMachine, resetBoard, clearBoard, draggingId, setDraggingId, dragOverColumn, setDragOverColumn, selectedId, selectMachine, clearSelection };
 }
 
-function Header({ onReset, onClear, machineCount }) {
+function Header({ onReset, onClear, machineCount, view, onViewChange }) {
+  const isTv = view === "tv";
   return (
-    <header className="marquee">
+    <header className={"marquee" + (isTv ? " marquee--tv" : "")}>
       <div className="marquee__glow" aria-hidden="true" />
       <div className="marquee__row">
         <div>
-          <p className="marquee__eyebrow">{LOCATION.address}</p>
-          <h1 className="marquee__title">Slingshot {new Date().toLocaleString("en-US", { month: "long" })} Lineup</h1>
-          <p className="marquee__subtitle">
-            Drag every machine into Fast (A) or Slow (B).
-            {machineCount != null && ` ${machineCount} machines on the board.`}
-          </p>
+          {!isTv && <p className="marquee__eyebrow">{LOCATION.address}</p>}
+          <h1 className="marquee__title">Slingshot Transformers(less) Launch Party Lineup</h1>
+          {!isTv && (
+            <p className="marquee__subtitle">
+              Drag every machine into Fast (A) or Slow (B).
+              {machineCount != null && ` ${machineCount} machines on the board.`}
+            </p>
+          )}
         </div>
         <div className="marquee__actions">
-          <button className="marquee__reset" onClick={onReset} type="button">Refresh</button>
-          <button className="marquee__clear" onClick={onClear} type="button">Clear data</button>
+          <div className="marquee__tabs" role="tablist">
+            <button className={"marquee__tab" + (!isTv ? " marquee__tab--active" : "")} onClick={() => onViewChange("sort")} type="button" role="tab" aria-selected={!isTv}>Sort</button>
+            <button className={"marquee__tab" + (isTv ? " marquee__tab--active" : "")} onClick={() => onViewChange("tv")} type="button" role="tab" aria-selected={isTv}>TV</button>
+          </div>
+          {!isTv && (
+            <>
+              <button className="marquee__reset" onClick={onReset} type="button">Refresh</button>
+              <button className="marquee__clear" onClick={onClear} type="button">Clear data</button>
+            </>
+          )}
         </div>
       </div>
     </header>
+  );
+}
+
+function TVLane({ label, tag, accent, machines }) {
+  return (
+    <section className={"tv-lane tv-lane--" + accent}>
+      <div className="tv-lane__header">
+        <h2 className="tv-lane__title">{label}{tag && <span className="tv-lane__tag">{tag}</span>}</h2>
+        <span className="tv-lane__count">{machines.length}</span>
+      </div>
+      <div className="tv-lane__grid">
+        {machines.map((m) => (
+          <div key={m.id} className="tv-lane__item">{m.name}{m.edition && <span className="tv-lane__edition"> — {m.edition}</span>}</div>
+        ))}
+        {machines.length === 0 && <p className="tv-lane__empty">Nothing here yet</p>}
+      </div>
+    </section>
+  );
+}
+
+function TVBoard({ columns, machinesById }) {
+  const resolve = (ids) => ids.map((id) => machinesById.get(id)).filter(Boolean);
+  const disabledMachines = resolve(columns.disabled);
+  const fastMachines = resolve(columns.fast);
+  const slowMachines = resolve(columns.slow);
+
+  return (
+    <div className="tv">
+      {disabledMachines.length > 0 && (
+        <div className="tv-disabled">
+          <span className="tv-disabled__label">Disabled</span>
+          <div className="tv-disabled__list">
+            {disabledMachines.map((m) => <span key={m.id} className="tv-disabled__chip">{m.name}</span>)}
+          </div>
+        </div>
+      )}
+      <div className="tv-lanes">
+        <TVLane label="Fast" tag="A" accent="amber" machines={fastMachines} />
+        <TVLane label="Slow" tag="B" accent="blue" machines={slowMachines} />
+      </div>
+    </div>
   );
 }
 
@@ -296,13 +375,14 @@ function Column({ config, machineIds, machinesById, isDragOver, draggingId, sele
 }
 
 function App() {
+  const [view, setView] = useState("sort");
   const { machines, allMachines, loading, error } = useMachines();
   const { columns, machinesById, moveMachine, resetBoard, clearBoard, draggingId, setDraggingId, dragOverColumn, setDragOverColumn, selectedId, selectMachine, clearSelection } = useBoard(machines, allMachines);
 
   if (loading) {
     return (
       <div className="page">
-        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} />
+        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} view={view} onViewChange={setView} />
         <main className="board board--loading">
           <p className="board__status">Loading machines from Pinball Map…</p>
         </main>
@@ -313,7 +393,7 @@ function App() {
   if (error) {
     return (
       <div className="page">
-        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} />
+        <Header onReset={resetBoard} onClear={clearBoard} machineCount={null} view={view} onViewChange={setView} />
         <main className="board board--error">
           <p className="board__status">Could not load machines: {error.message}</p>
         </main>
@@ -322,31 +402,37 @@ function App() {
   }
 
   return (
-    <div className="page">
-      <Header onReset={resetBoard} onClear={clearBoard} machineCount={machines.length} />
-      <main className="board">
-        {COLUMN_ORDER.map((columnId) => (
-          <Column
-            key={columnId}
-            config={COLUMNS[columnId]}
-            machineIds={columns[columnId]}
-            machinesById={machinesById}
-            isDragOver={dragOverColumn === columnId}
-            draggingId={draggingId}
-            selectedId={selectedId}
-            onDragStartCard={(id) => { clearSelection(); setDraggingId(id); }}
-            onDragEndCard={() => { setDraggingId(null); setDragOverColumn(null); }}
-            onDragOverColumn={setDragOverColumn}
-            onDragLeaveColumn={(id) => setDragOverColumn((c) => (c === id ? null : c))}
-            onDropColumn={(machineId, targetId) => { if (machineId) moveMachine(machineId, targetId); setDraggingId(null); setDragOverColumn(null); }}
-            onSelect={selectMachine}
-            onRemove={(id) => moveMachine(id, "removed")}
-          />
-        ))}
-      </main>
-      <footer className="footer">
-        Machine list compiled from <a href={LOCATION.pinballMapUrl} target="_blank" rel="noreferrer">Pinball Map</a> for {LOCATION.name}. Verify against the live map before it drives anything important.
-      </footer>
+    <div className={"page" + (view === "tv" ? " page--tv" : "")}>
+      <Header onReset={resetBoard} onClear={clearBoard} machineCount={machines.length} view={view} onViewChange={setView} />
+      {view === "tv" ? (
+        <TVBoard columns={columns} machinesById={machinesById} />
+      ) : (
+        <main className="board">
+          {COLUMN_ORDER.map((columnId) => (
+            <Column
+              key={columnId}
+              config={COLUMNS[columnId]}
+              machineIds={columns[columnId]}
+              machinesById={machinesById}
+              isDragOver={dragOverColumn === columnId}
+              draggingId={draggingId}
+              selectedId={selectedId}
+              onDragStartCard={(id) => { clearSelection(); setDraggingId(id); }}
+              onDragEndCard={() => { setDraggingId(null); setDragOverColumn(null); }}
+              onDragOverColumn={setDragOverColumn}
+              onDragLeaveColumn={(id) => setDragOverColumn((c) => (c === id ? null : c))}
+              onDropColumn={(machineId, targetId) => { if (machineId) moveMachine(machineId, targetId); setDraggingId(null); setDragOverColumn(null); }}
+              onSelect={selectMachine}
+              onRemove={(id) => moveMachine(id, "removed")}
+            />
+          ))}
+        </main>
+      )}
+      {view !== "tv" && (
+        <footer className="footer">
+          Machine list compiled from <a href={LOCATION.pinballMapUrl} target="_blank" rel="noreferrer">Pinball Map</a> for {LOCATION.name}. Verify against the live map before it drives anything important.
+        </footer>
+      )}
     </div>
   );
 }

@@ -5,12 +5,20 @@ lineup into **Fast (A)** and **Slow (B)**.
 
 ## Run it
 
+Machine data comes from Pinball Map's API via a small serverless proxy at
+`api/machines.js` (needed because Pinball Map now requires an API token,
+and that token must never reach the browser — see "Data source note"
+below). That means local dev needs `vercel dev` rather than plain `vite`,
+so the `/api/*` route is actually served:
+
 ```
 npm install
-npm run dev
+cp .env.example .env
+# put a token from https://pinballmap.com/api_token into .env
+vercel dev
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173).
+Then open the URL it prints (usually http://localhost:3000).
 
 To ship a static build:
 
@@ -18,6 +26,10 @@ To ship a static build:
 npm run build
 npm run preview
 ```
+
+(`npm run preview` only serves the static frontend — it won't proxy
+`/api/machines`, so live data fetches will fail unless you're testing
+against a deployed `api/machines.js`.)
 
 ## Structure
 
@@ -64,4 +76,9 @@ Map currently shows 36 machines at this location; this snapshot has the
 29 we could verify by name. Cross-check against the live map before
 relying on it for anything important:
 https://pinballmap.com/map/?by_location_id=25732
+
+Pinball Map's API now requires an `api_token` on every read endpoint, and
+their terms require the token stay server-side (never in browser JS). See
+`api/machines.js` for the proxy and the "Run it" section above for local
+setup.
 # slingshot-sort

@@ -1,5 +1,3 @@
-const BASE = 'https://pinballmap.com/api/v1';
-
 // "Batman 66 (Premium)" → { name: "Batman 66", edition: "Premium" }
 // "Alice's Adventures in Wonderland" → { name: "Alice's Adventures in Wonderland", edition: "" }
 function parseName(fullName) {
@@ -9,7 +7,7 @@ function parseName(fullName) {
 }
 
 export async function fetchLocationMachines(locationId) {
-  const res = await fetch(`${BASE}/locations/${locationId}/machine_details.json`);
+  const res = await fetch(`/api/machines?locationId=${locationId}`);
   if (!res.ok) throw new Error(`Pinball Map API error: ${res.status}`);
   const { machines } = await res.json();
   return machines.map(({ id, name, year, manufacturer, opdb_id, ipdb_id }) => {
